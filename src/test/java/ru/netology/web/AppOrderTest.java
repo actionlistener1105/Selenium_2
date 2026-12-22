@@ -300,9 +300,8 @@ public class AppOrderTest {
 
     // Имя слишком длинное - 400 символов
     // Тест упал. Баг - нет ограничений по длине имени
-
     @Test
-    void shouldShowValidationOnInvalidNameBigBigNameNeg() {
+    void shouldShowValidationOnInvalidNameBigBigNameNeg1() {
         WebElement form = driver.findElement(By.tagName("form"));
         WebElement nameInput = form.findElement(By.cssSelector("[data-test-id=name] input"));
 
@@ -316,14 +315,19 @@ public class AppOrderTest {
         form.findElement(By.cssSelector("[data-test-id=agreement]")).click();
         form.findElement(By.tagName("button")).click();
 
-        WebElement success = new WebDriverWait(driver, Duration.ofSeconds(5))
+        // Ожидаем сообщение об ошибке валидации под полем "Имя"
+        WebElement nameError = new WebDriverWait(driver, Duration.ofSeconds(5))
                 .until(ExpectedConditions.visibilityOfElementLocated(
-                        By.cssSelector("[data-test-id=order-success]")));
+                        By.cssSelector("[data-test-id=name] .input__sub")));
 
-        throw new AssertionError("БАГ: поле \"Имя\" приняло значение длиной " + actualValue.length()
-                + " символов без ошибки валидации. Заявка отправлена успешно: \"" + success.getText() + "\"");
+        assertEquals("Имя может содержать только русские буквы, пробелы и дефис",
+                nameError.getText().trim(),
+                "Текст сообщения об ошибке под полем \"Имя\" не соответствует ожидаемому");
+
+        // Убеждаемся, что заявка НЕ отправлена
+        assertTrue(driver.findElements(By.cssSelector("[data-test-id=order-success]")).isEmpty(),
+                "Заявка не должна быть отправлена при невалидном значении поля \"Имя\"");
     }
-
 
     // Имя с дефисом
     @Test
